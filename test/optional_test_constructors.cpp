@@ -215,6 +215,34 @@ void direct_test_ctor_optional_T_from_valued_optional_T(T val)
   }
 }
 
+namespace test_returning_brace_T_as_optional_T {
+
+  struct X {
+    X(){}
+    X(const X&){}
+  };
+
+  template <typename T>
+  optional<T>
+  test_compile(T x)
+  {
+    return {x};
+  }
+
+  void test()
+  {
+    {
+      auto ox = test_compile(X{});
+      BOOST_TEST(ox);
+    }
+    {
+      auto ox = test_compile(1);
+      BOOST_TEST(ox);
+    }
+  }
+}
+
+
 template <typename T>
 void test_ctor_optional_T_from_valued_optional_T(T val)
 {
@@ -245,9 +273,21 @@ void test_inplace_tag_constructor()
   direct_test_inplace_tag_constructor<optional<T>>();
 }
 
+void test_constructors_for_bool()
+{
+  const optional<bool> a;
+  const optional<bool> b(a);
+  const optional<bool> c(b);
+
+  BOOST_TEST((a ? false : true));
+  BOOST_TEST((b ? false : true));
+  BOOST_TEST((c ? false : true));
+}
 
 int main()
 {
+    test_returning_brace_T_as_optional_T::test();
+    test_constructors_for_bool();
     test_ctor_optional_T_from_empty_optional_T<int, int>();
     test_ctor_optional_T_from_empty_optional_T<long, long>();
     test_ctor_optional_T_from_empty_optional_T<std::string, std::string>();
